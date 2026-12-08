@@ -1,0 +1,43 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://revature.example/expense-manager/chat_reply.schema.json",
+  "title": "ExpenseBot reply (POST /api/v1/chat, HTTP 200)",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["intent", "reply", "sources", "draft", "missing_fields"],
+  "properties": {
+    "intent": {
+      "enum": ["expense_policy", "expense_status", "draft_expense", "out_of_scope"]
+    },
+    "reply": {"type": "string", "minLength": 1},
+    "sources": {
+      "description": "Expense Policy section IDs the reply is based on. Empty unless intent is expense_policy.",
+      "type": "array",
+      "items": {"type": "string", "pattern": "^P-[0-9]+$"},
+      "uniqueItems": true
+    },
+    "draft": {
+      "description": "A pre-filled expense, only for intent draft_expense. Never saved by the bot.",
+      "oneOf": [
+        {"type": "null"},
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["category", "amount", "date", "description"],
+          "properties": {
+            "category": {"enum": ["Travel", "Meals", "Lodging", "Office Supplies", "Training", "Other", null]},
+            "amount": {"type": ["number", "null"], "exclusiveMinimum": 0, "maximum": 10000},
+            "date": {"type": ["string", "null"], "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$"},
+            "description": {"type": ["string", "null"], "minLength": 1, "maxLength": 200}
+          }
+        }
+      ]
+    },
+    "missing_fields": {
+      "description": "Fields the bot still needs: draft fields that are null, or expense_id for a status question.",
+      "type": "array",
+      "items": {"enum": ["category", "amount", "date", "description", "expense_id"]},
+      "uniqueItems": true
+    }
+  }
+}
